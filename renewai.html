@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RenewAI — Renewal Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f8f7f4;--surface:#ffffff;--surface2:#f2f1ee;--surface3:#e8e6e1;
+  --text:#1a1916;--text2:#6b6860;--text3:#9b9890;
+  --border:#e0ded8;--border2:#cccac4;
+  --green:#0a7c5c;--green-light:#e6f5f0;--green-mid:#1d9e75;
+  --red:#c0392b;--red-light:#fdf0ef;
+  --amber:#b45309;--amber-light:#fef3e2;
+  --blue:#1a56a0;--blue-light:#eef4fc;
+  --purple:#5b46c1;--purple-light:#f0eefb;
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:30px;height:30px;border-radius:9px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.brand-name{font-size:16px;font-weight:600;letter-spacing:-0.02em;color:var(--text)}
+.nav{display:flex;gap:2px}
+.nav-btn{font-size:13px;padding:6px 14px;border-radius:20px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-family:var(--font);font-weight:500;transition:all 0.15s}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);background:var(--green-light);padding:5px 12px;border-radius:20px;font-weight:500}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green-mid);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.app-body{display:flex;flex:1;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;overflow-y:auto;flex-direction:column}
+.screen.active{display:flex}
+
+/* METRICS */
+.metrics-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.mc-label{font-size:11px;color:var(--text3);letter-spacing:0.05em;font-weight:500;margin-bottom:6px}
+.mc-val{font-size:24px;font-weight:600;letter-spacing:-0.02em;color:var(--text)}
+.mc-sub{font-size:11px;margin-top:4px;color:var(--text3)}
+.mc-sub.up{color:var(--green)}.mc-sub.dn{color:var(--red)}
+.chart-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+
+/* DONUT */
+.donut-wrap{position:relative;width:56px;height:56px;flex-shrink:0}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:600;color:var(--text);text-align:center;line-height:1.3}
+.legend{display:flex;flex-direction:column;gap:5px}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* BAR */
+.bar-list{display:flex;flex-direction:column;gap:6px;width:100%}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-lbl{font-size:11px;color:var(--text2);width:26px;text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:7px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.6s ease}
+.bar-amt{font-size:11px;color:var(--text2);width:38px;flex-shrink:0}
+
+/* SPARK */
+.spark{display:flex;align-items:flex-end;gap:3px;height:32px}
+.spark-b{flex:1;border-radius:3px 3px 0 0;min-width:8px}
+.spark-lbls{display:flex;gap:3px;margin-top:3px}
+.spark-l{flex:1;font-size:9px;color:var(--text3);text-align:center}
+
+/* ACCOUNTS LIST */
+.list-section{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sec-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em}
+.sec-link{font-size:12px;color:var(--green);cursor:pointer;font-weight:500}
+.sec-link:hover{text-decoration:underline}
+.acard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.15s}
+.acard:hover{border-color:var(--green-mid);transform:translateY(-1px)}
+.hdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.rd{background:#e24b4a}.yw{background:#ef9f27}.gn{background:#1d9e75}
+.ainfo{flex:1;min-width:0}
+.aname{font-size:13px;font-weight:600;color:var(--text)}
+.asub{font-size:11px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avalcol{text-align:right;flex-shrink:0}
+.aval{font-size:13px;font-weight:600;color:var(--text)}
+.adate{font-size:11px;color:var(--text3);margin-top:1px}
+.rbadge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.rh{background:var(--red-light);color:var(--red)}
+.rm{background:var(--amber-light);color:var(--amber)}
+.rl{background:var(--green-light);color:var(--green)}
+
+/* ACCOUNT DETAIL */
+.ad-top{padding:20px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:flex-start;gap:16px}
+.ad-avatar{width:44px;height:44px;border-radius:12px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--green);flex-shrink:0}
+.ad-name{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-0.01em}
+.ad-meta{font-size:12px;color:var(--text2);margin-top:3px}
+.ad-actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:opacity 0.15s}
+.btn-primary:hover{opacity:0.85}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);transition:background 0.15s}
+.btn-secondary:hover{background:var(--surface2)}
+.ad-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.ad-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.adm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px}
+.adm-l{font-size:11px;color:var(--text3);margin-bottom:5px}
+.adm-v{font-size:20px;font-weight:600;letter-spacing:-0.02em}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.sc-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;letter-spacing:-0.01em}
+.usage-bars{display:flex;flex-direction:column;gap:8px}
+.ub-row{display:flex;align-items:center;gap:10px}
+.ub-label{font-size:12px;color:var(--text2);width:100px;flex-shrink:0}
+.ub-track{flex:1;height:7px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.ub-fill{height:100%;border-radius:4px}
+.ub-val{font-size:12px;color:var(--text2);width:32px;text-align:right;flex-shrink:0}
+.timeline{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.tl-title{font-size:12px;font-weight:600;color:var(--text)}
+.tl-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.tl-date{font-size:11px;color:var(--text3);flex-shrink:0;margin-left:auto}
+.ai-actions{display:flex;flex-direction:column;gap:8px}
+.ai-action{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text)}
+.ai-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* TEMPLATES */
+.tpl-header{padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.tpl-title{font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.01em}
+.tpl-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.tpl-grid{padding:16px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tpl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;gap:10px}
+.tpl-card:hover{border-color:var(--green-mid);transform:translateY(-1px)}
+.tpl-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tpl-name{font-size:13px;font-weight:600;color:var(--text)}
+.tpl-desc{font-size:12px;color:var(--text2);line-height:1.55}
+.tpl-footer{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.tpl-tag{font-size:10px;padding:3px 9px;border-radius:10px;background:var(--surface2);color:var(--text3);font-weight:500}
+.tpl-use{font-size:12px;color:var(--green);font-weight:600;cursor:pointer}
+
+/* CASE STUDIES */
+.cs-header{padding:16px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.cs-grid{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.cs-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:14px}
+.cs-top{display:flex;align-items:center;gap:12px}
+.cs-logo{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.cs-company{font-size:14px;font-weight:600;color:var(--text)}
+.cs-type{font-size:12px;color:var(--text2);margin-top:2px}
+.cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cs-stat{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px}
+.cs-stat-v{font-size:18px;font-weight:700;color:var(--green);letter-spacing:-0.02em}
+.cs-stat-l{font-size:10px;color:var(--text3);margin-top:2px}
+.cs-quote{font-size:12px;color:var(--text2);line-height:1.7;font-style:italic;border-left:3px solid var(--green-mid);padding-left:12px}
+
+/* RIGHT CHAT */
+.chat-panel{width:310px;display:flex;flex-direction:column;border-left:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.chat-header{padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.chat-title{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.chat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.mb{max-width:92%}
+.mb-ai{align-self:flex-start}
+.mb-u{align-self:flex-end}
+.bub{padding:10px 13px;border-radius:14px;font-size:12px;line-height:1.6;color:var(--text)}
+.mb-ai .bub{background:var(--surface2);border-bottom-left-radius:4px}
+.mb-u .bub{background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.bt{font-size:10px;color:var(--text3);margin-top:3px;padding:0 4px}
+.mb-u .bt{text-align:right}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--surface2);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typing 1.2s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.suggest-wrap{border-top:1px solid var(--border);padding:10px 12px;flex-shrink:0}
+.suggest-lbl{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.06em;margin-bottom:7px}
+.scard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;align-items:center;gap:8px;margin-bottom:5px;cursor:pointer;transition:border-color 0.15s}
+.scard:hover{border-color:var(--green-mid)}
+.scard:last-child{margin-bottom:0}
+.scard-info{flex:1;min-width:0}
+.scard-title{font-size:12px;font-weight:600;color:var(--text)}
+.scard-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.scard-btn{font-size:10px;padding:4px 11px;border-radius:20px;background:var(--green-light);color:var(--green);border:none;cursor:pointer;font-weight:600;font-family:var(--font);white-space:nowrap;flex-shrink:0}
+.scard-btn:hover{background:#c5e8de}
+.building-wrap{border-top:1px solid var(--border);padding:10px 12px;display:none;flex-direction:column;gap:5px;flex-shrink:0}
+.blbl{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.06em;margin-bottom:4px}
+.bstep{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text3)}
+.bstep.done{color:var(--green)}
+.bstep.active{color:var(--text);font-weight:600}
+.bicon{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:8px;font-weight:700}
+.bstep.done .bicon{background:var(--green);border-color:var(--green);color:#fff}
+.cin-row{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.cin{flex:1;border:1px solid var(--border);border-radius:22px;padding:9px 14px;font-size:12px;font-family:var(--font);color:var(--text);background:var(--surface2);outline:none;transition:border-color 0.15s}
+.cin:focus{border-color:var(--green-mid)}
+.csend{width:32px;height:32px;border-radius:50%;background:var(--green);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity 0.15s}
+.csend:hover{opacity:0.85}
+.csend svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:#fff;padding:10px 20px;border-radius:20px;font-size:12px;font-weight:500;z-index:999;transition:transform 0.3s ease;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;width:400px;max-width:90vw;border:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><svg viewBox="0 0 16 16"><polyline points="2,12 6,7 9,10 14,3"/></svg></div>
+    <span class="brand-name">RenewAI</span>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showScreen('dashboard',this)">Dashboard</button>
+    <button class="nav-btn" onclick="showScreen('accounts',this)">Accounts</button>
+    <button class="nav-btn" onclick="showScreen('templates',this)">Templates</button>
+    <button class="nav-btn" onclick="showScreen('casestudies',this)">Case studies</button>
+  </nav>
+  <div class="status"><div class="pulse"></div>HubSpot · live</div>
+</div>
+
+<div class="app-body">
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="metrics-bar">
+        <div class="mc">
+          <div class="mc-label">HEALTH BREAKDOWN</div>
+          <div class="chart-row">
+            <div class="donut-wrap">
+              <svg width="56" height="56" viewBox="0 0 56 56">
+                <circle cx="28" cy="28" r="21" fill="none" stroke="#e8e6e1" stroke-width="8"/>
+                <circle cx="28" cy="28" r="21" fill="none" stroke="#e24b4a" stroke-width="8" stroke-dasharray="26 106" stroke-dashoffset="0" transform="rotate(-90 28 28)"/>
+                <circle cx="28" cy="28" r="21" fill="none" stroke="#ef9f27" stroke-width="8" stroke-dasharray="38 106" stroke-dashoffset="-26" transform="rotate(-90 28 28)"/>
+                <circle cx="28" cy="28" r="21" fill="none" stroke="#1d9e75" stroke-width="8" stroke-dasharray="42 106" stroke-dashoffset="-64" transform="rotate(-90 28 28)"/>
+              </svg>
+              <div class="donut-center">14<br/>accts</div>
+            </div>
+            <div class="legend">
+              <div class="leg"><div class="leg-dot" style="background:#e24b4a"></div>At risk · 3</div>
+              <div class="leg"><div class="leg-dot" style="background:#ef9f27"></div>Watch · 5</div>
+              <div class="leg"><div class="leg-dot" style="background:#1d9e75"></div>Healthy · 6</div>
+            </div>
+          </div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">RENEWALS BY MONTH ($K)</div>
+          <div class="bar-list" style="margin-top:6px">
+            <div class="bar-row"><div class="bar-lbl">Apr</div><div class="bar-track"><div class="bar-fill" style="width:59%;background:#1d9e75"></div></div><div class="bar-amt">$84K</div></div>
+            <div class="bar-row"><div class="bar-lbl">May</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#e24b4a"></div></div><div class="bar-amt">$142K</div></div>
+            <div class="bar-row"><div class="bar-lbl">Jun</div><div class="bar-track"><div class="bar-fill" style="width:70%;background:#ef9f27"></div></div><div class="bar-amt">$99K</div></div>
+            <div class="bar-row"><div class="bar-lbl">Jul</div><div class="bar-track"><div class="bar-fill" style="width:43%;background:#1d9e75"></div></div><div class="bar-amt">$61K</div></div>
+          </div>
+        </div>
+        <div class="mc">
+          <div class="mc-label">RENEWAL RATE TREND</div>
+          <div class="mc-val" style="font-size:28px;margin-top:4px">88%</div>
+          <div class="mc-sub up">+3% vs last quarter</div>
+          <div style="margin-top:10px">
+            <div class="spark">
+              <div class="spark-b" style="height:50%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:58%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:62%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:68%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:74%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:81%;background:#e8e6e1"></div>
+              <div class="spark-b" style="height:88%;background:#1d9e75"></div>
+            </div>
+            <div class="spark-lbls">
+              <div class="spark-l">Oct</div><div class="spark-l">Nov</div><div class="spark-l">Dec</div>
+              <div class="spark-l">Jan</div><div class="spark-l">Feb</div><div class="spark-l">Mar</div>
+              <div class="spark-l">Apr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="list-section">
+        <div class="sec-hdr">
+          <div class="sec-title">ACCOUNTS · BY RISK</div>
+          <div class="sec-link" onclick="showScreen('accounts',document.querySelectorAll('.nav-btn')[1])">View all 14 →</div>
+        </div>
+        <div class="acard" onclick="openAccountDetail()">
+          <div class="hdot rd"></div>
+          <div class="ainfo"><div class="aname">GlobalSoft Inc.</div><div class="asub">Low usage · 2 open tickets · no contact 18 days</div></div>
+          <div class="avalcol"><div class="aval">$38K</div><div class="adate">May 1</div></div>
+          <div class="rbadge rh">High risk</div>
+        </div>
+        <div class="acard" onclick="showToast('Meridian Labs opened')">
+          <div class="hdot yw"></div>
+          <div class="ainfo"><div class="aname">Meridian Labs</div><div class="asub">Champion left · 3 unanswered emails</div></div>
+          <div class="avalcol"><div class="aval">$24K</div><div class="adate">May 14</div></div>
+          <div class="rbadge rm">Med risk</div>
+        </div>
+        <div class="acard" onclick="showToast('TechCo Solutions opened')">
+          <div class="hdot yw"></div>
+          <div class="ainfo"><div class="aname">TechCo Solutions</div><div class="asub">No login 21 days · NPS dropped to 6</div></div>
+          <div class="avalcol"><div class="aval">$35K</div><div class="adate">May 22</div></div>
+          <div class="rbadge rm">Med risk</div>
+        </div>
+        <div class="acard" onclick="showToast('Apex Digital — Healthy account')">
+          <div class="hdot gn"></div>
+          <div class="ainfo"><div class="aname">Apex Digital</div><div class="asub">Daily active · NPS 9 · expansion signal</div></div>
+          <div class="avalcol"><div class="aval">$52K</div><div class="adate">Jun 3</div></div>
+          <div class="rbadge rl">Healthy</div>
+        </div>
+        <div class="acard" onclick="showToast('Bluewave SaaS — Expansion opportunity detected')">
+          <div class="hdot gn"></div>
+          <div class="ainfo"><div class="aname">Bluewave SaaS</div><div class="asub">Strong adoption · asked about extra seats</div></div>
+          <div class="avalcol"><div class="aval">$47K</div><div class="adate">Jun 10</div></div>
+          <div class="rbadge rl">Healthy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS DETAIL -->
+    <div class="screen" id="screen-accounts">
+      <div class="ad-top">
+        <div class="ad-avatar">GS</div>
+        <div style="flex:1">
+          <div class="ad-name">GlobalSoft Inc.</div>
+          <div class="ad-meta">$38K ARR · Renews May 1 · CSM: Sarah K. · High risk account</div>
+        </div>
+        <div class="ad-actions">
+          <button class="btn-secondary" onclick="showToast('Opening renewal call agenda...')">Call agenda</button>
+          <button class="btn-primary" onclick="addChatMsg('Draft a save email for GlobalSoft Inc. with a personal tone.', true)">Draft save email ↗</button>
+        </div>
+      </div>
+      <div class="ad-body">
+        <div class="ad-metrics">
+          <div class="adm"><div class="adm-l">Health score</div><div class="adm-v" style="color:var(--red)">34 / 100</div></div>
+          <div class="adm"><div class="adm-l">Last login</div><div class="adm-v">18 days ago</div></div>
+          <div class="adm"><div class="adm-l">NPS score</div><div class="adm-v" style="color:var(--amber)">5 / 10</div></div>
+        </div>
+        <div class="section-card">
+          <div class="sc-title">Product usage breakdown</div>
+          <div class="usage-bars">
+            <div class="ub-row"><div class="ub-label">Core features</div><div class="ub-track"><div class="ub-fill" style="width:22%;background:#e24b4a"></div></div><div class="ub-val">22%</div></div>
+            <div class="ub-row"><div class="ub-label">Reporting</div><div class="ub-track"><div class="ub-fill" style="width:45%;background:#ef9f27"></div></div><div class="ub-val">45%</div></div>
+            <div class="ub-row"><div class="ub-label">Integrations</div><div class="ub-track"><div class="ub-fill" style="width:10%;background:#e24b4a"></div></div><div class="ub-val">10%</div></div>
+            <div class="ub-row"><div class="ub-label">API calls</div><div class="ub-track"><div class="ub-fill" style="width:62%;background:#1d9e75"></div></div><div class="ub-val">62%</div></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="sc-title">Account timeline</div>
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot rd"></div><div><div class="tl-title">Support ticket opened</div><div class="tl-sub">Integration failing — no response yet</div></div><div class="tl-date">2d ago</div></div>
+            <div class="tl-item"><div class="tl-dot yw"></div><div><div class="tl-title">Renewal email sent</div><div class="tl-sub">No reply after 5 days</div></div><div class="tl-date">7d ago</div></div>
+            <div class="tl-item"><div class="tl-dot yw"></div><div><div class="tl-title">Last product login</div><div class="tl-sub">Only 1 user active of 8 licensed seats</div></div><div class="tl-date">18d ago</div></div>
+            <div class="tl-item"><div class="tl-dot gn"></div><div><div class="tl-title">QBR completed</div><div class="tl-sub">Positive feedback from VP of Operations</div></div><div class="tl-date">45d ago</div></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="sc-title">AI recommended actions</div>
+          <div class="ai-actions">
+            <div class="ai-action"><div class="ai-dot rd"></div>Call VP directly — email channel is unresponsive</div>
+            <div class="ai-action"><div class="ai-dot yw"></div>Resolve open support ticket before renewal push</div>
+            <div class="ai-action"><div class="ai-dot gn"></div>Share ROI report — API usage is a strong proof point</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div class="screen" id="screen-templates">
+      <div class="tpl-header">
+        <div class="tpl-title">Template library</div>
+        <div class="tpl-sub">Ready-to-deploy renewal assets. Personalized by AI for each account.</div>
+      </div>
+      <div class="tpl-grid">
+        <div class="tpl-card" onclick="showModal('90-day renewal sequence','3-touch personalized email sequence starting 90 days before renewal. AI customizes each email using account health, usage data, and history.')">
+          <div class="tpl-icon" style="background:var(--green-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0a7c5c" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="2"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/></svg></div>
+          <div class="tpl-name">90-day renewal sequence</div>
+          <div class="tpl-desc">3-touch email sequence starting 90 days out. Personalized per account health score and usage.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Email sequence</div><div class="tpl-use">Use template →</div></div>
+        </div>
+        <div class="tpl-card" onclick="showModal('At-risk save playbook','A step-by-step rescue playbook for accounts in the red zone. Includes executive outreach scripts, value reinforcement messaging, and escalation paths.')">
+          <div class="tpl-icon" style="background:var(--amber-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linecap="round"><path d="M8 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg></div>
+          <div class="tpl-name">At-risk save playbook</div>
+          <div class="tpl-desc">Step-by-step playbook for red accounts. Executive outreach, value reinforcement, and escalation paths.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Playbook</div><div class="tpl-use">Use template →</div></div>
+        </div>
+        <div class="tpl-card" onclick="showModal('QBR slide deck','Auto-generated from live account data. Includes usage metrics, ROI proof points, success highlights, and renewal talking points — branded and ready to present.')">
+          <div class="tpl-icon" style="background:var(--blue-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#1a56a0" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="10" rx="1.5"/><line x1="2" y1="7" x2="14" y2="7"/></svg></div>
+          <div class="tpl-name">QBR slide deck</div>
+          <div class="tpl-desc">Auto-generated from account data. Usage, ROI, success highlights, and renewal talking points built in.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Presentation</div><div class="tpl-use">Use template →</div></div>
+        </div>
+        <div class="tpl-card" onclick="showModal('Champion change response','Triggered the moment a key contact leaves your customer account. AI drafts a warm introduction to the replacement contact and re-anchors the relationship fast.')">
+          <div class="tpl-icon" style="background:var(--purple-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5b46c1" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="6" r="3"/><path d="M3 14c0-2.76 2.24-5 5-5s5 2.24 5 5"/></svg></div>
+          <div class="tpl-name">Champion change response</div>
+          <div class="tpl-desc">Detect and respond fast when your key contact leaves. Re-anchors the relationship with the new decision maker.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Email</div><div class="tpl-use">Use template →</div></div>
+        </div>
+        <div class="tpl-card" onclick="showModal('ROI summary report','One-page value proof built from live usage data. Shows the customer exactly what they got for their investment — the perfect renewal conversation opener.')">
+          <div class="tpl-icon" style="background:var(--green-light)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0a7c5c" stroke-width="1.5" stroke-linecap="round"><polyline points="2,12 6,7 9,10 14,4"/></svg></div>
+          <div class="tpl-name">ROI summary report</div>
+          <div class="tpl-desc">One-page value proof from live usage data. Shows the customer exactly what they got for their investment.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Report</div><div class="tpl-use">Use template →</div></div>
+        </div>
+        <div class="tpl-card" onclick="showModal('Expansion signal playbook','Triggered when healthy accounts show upsell signals — increased usage, positive NPS, or team growth. Warm, well-timed expansion outreach that converts.')">
+          <div class="tpl-icon" style="background:#f0eefb"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5b46c1" stroke-width="1.5" stroke-linecap="round"><path d="M3 8h10M8 3l5 5-5 5"/></svg></div>
+          <div class="tpl-name">Expansion signal playbook</div>
+          <div class="tpl-desc">Triggered when healthy accounts show upsell signals. Warm, well-timed expansion outreach that converts.</div>
+          <div class="tpl-footer"><div class="tpl-tag">Playbook</div><div class="tpl-use">Use template →</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE STUDIES -->
+    <div class="screen" id="screen-casestudies">
+      <div class="cs-header">
+        <div class="tpl-title">Case studies</div>
+        <div class="tpl-sub">Real results from CS teams using RenewAI. Up and running in one day.</div>
+      </div>
+      <div class="cs-grid">
+        <div class="cs-card">
+          <div class="cs-top">
+            <div class="cs-logo" style="background:var(--green-light);color:var(--green)">AP</div>
+            <div><div class="cs-company">Apex Digital</div><div class="cs-type">B2B SaaS · 12-person CS team · $4M ARR</div></div>
+          </div>
+          <div class="cs-stats">
+            <div class="cs-stat"><div class="cs-stat-v">+23%</div><div class="cs-stat-l">Renewal rate lift</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">$180K</div><div class="cs-stat-l">Revenue saved</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">1 day</div><div class="cs-stat-l">Time to value</div></div>
+          </div>
+          <div class="cs-quote">RenewAI flagged 4 at-risk accounts we had no idea about. We saved 3 of them in the first week alone. Nothing else we tried came close.</div>
+        </div>
+        <div class="cs-card">
+          <div class="cs-top">
+            <div class="cs-logo" style="background:var(--blue-light);color:var(--blue)">BW</div>
+            <div><div class="cs-company">Bluewave SaaS</div><div class="cs-type">HR Tech · 4-person CS team · $2.1M ARR</div></div>
+          </div>
+          <div class="cs-stats">
+            <div class="cs-stat"><div class="cs-stat-v">8 hrs</div><div class="cs-stat-l">Saved per CSM/week</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">94%</div><div class="cs-stat-l">Renewal rate</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">3x</div><div class="cs-stat-l">Faster QBR prep</div></div>
+          </div>
+          <div class="cs-quote">Our CSMs spend zero time on admin now. They just talk to RenewAI and act on what it tells them. It's like having 3 extra people on the team.</div>
+        </div>
+        <div class="cs-card">
+          <div class="cs-top">
+            <div class="cs-logo" style="background:var(--amber-light);color:var(--amber)">ML</div>
+            <div><div class="cs-company">Meridian Labs</div><div class="cs-type">FinTech · 2-person CS team · $1.4M ARR</div></div>
+          </div>
+          <div class="cs-stats">
+            <div class="cs-stat"><div class="cs-stat-v">$62K</div><div class="cs-stat-l">At-risk ARR saved</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">2 days</div><div class="cs-stat-l">Full setup time</div></div>
+            <div class="cs-stat"><div class="cs-stat-v">+18%</div><div class="cs-stat-l">NPS improvement</div></div>
+          </div>
+          <div class="cs-quote">As a 2-person team, RenewAI is like having 3 extra CSMs working around the clock. It never misses an at-risk signal. We wouldn't go back.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-title"><div class="pulse"></div>AI Assistant</div>
+      <div class="chat-sub">Ask anything · get it done instantly</div>
+    </div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="mb mb-ai"><div class="bub">Good morning! You have 3 accounts at risk totalling $97K renewing in the next 30 days. GlobalSoft needs immediate attention. Want me to handle it?</div><div class="bt">9:01 AM</div></div>
+      <div class="mb mb-u"><div class="bub">Yes — draft a save email for GlobalSoft</div><div class="bt">9:03 AM</div></div>
+      <div class="mb mb-ai"><div class="bub">Done. Personalized save email drafted using their usage data and open ticket history. Empathetic tone, value-focused. Ready to review and send in one click.</div><div class="bt">9:03 AM</div></div>
+    </div>
+    <div class="suggest-wrap" id="suggestWrap">
+      <div class="suggest-lbl">WHAT CAN I BUILD FOR YOU</div>
+      <div class="scard"><div class="scard-info"><div class="scard-title">90/60/30 renewal sequence</div><div class="scard-sub">Auto-outreach for every account</div></div><button class="scard-btn" onclick="buildIt('renewal email sequence','Connecting to HubSpot · Pulling renewal dates · Writing personalized emails · Setting automation triggers')">Build it</button></div>
+      <div class="scard"><div class="scard-info"><div class="scard-title">QBR deck · GlobalSoft</div><div class="scard-sub">Slides built from live account data</div></div><button class="scard-btn" onclick="buildIt('QBR deck','Pulling account data · Generating slide structure · Adding health scores · Finalising and formatting')">Build it</button></div>
+      <div class="scard"><div class="scard-info"><div class="scard-title">At-risk save playbook</div><div class="scard-sub">Step-by-step for your red accounts</div></div><button class="scard-btn" onclick="buildIt('save playbook','Analysing churn signals · Mapping risk factors · Writing playbook steps · Assigning actions to CSMs')">Build it</button></div>
+    </div>
+    <div class="building-wrap" id="buildWrap">
+      <div class="blbl" id="buildLbl">BUILDING</div>
+      <div class="bstep" id="bs1"><div class="bicon"></div><span id="bs1t"></span></div>
+      <div class="bstep" id="bs2"><div class="bicon"></div><span id="bs2t"></span></div>
+      <div class="bstep" id="bs3"><div class="bicon"></div><span id="bs3t"></span></div>
+      <div class="bstep" id="bs4"><div class="bicon"></div><span id="bs4t"></span></div>
+    </div>
+    <div class="cin-row">
+      <input class="cin" id="cin" placeholder="Ask anything about your renewals..."/>
+      <button class="csend" onclick="sendChat()"><svg viewBox="0 0 14 14"><line x1="7" y1="12" x2="7" y2="2"/><polyline points="3,6 7,2 11,6"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="document.getElementById('modalBg').classList.remove('show')">Cancel</button>
+      <button class="btn-primary" onclick="useTemplate()">Use this template</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+function showScreen(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function openAccountDetail() {
+  showScreen('accounts', document.querySelectorAll('.nav-btn')[1]);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showModal(title, sub) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent = sub;
+  document.getElementById('modalBg').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalBg')) document.getElementById('modalBg').classList.remove('show');
+}
+
+function useTemplate() {
+  document.getElementById('modalBg').classList.remove('show');
+  const title = document.getElementById('modalTitle').textContent;
+  addChatMsg('Build the ' + title + ' for my accounts now.', true);
+}
+
+function addChatMsg(text, isUser, callback) {
+  const msgs = document.getElementById('chatMsgs');
+  const d = document.createElement('div');
+  d.className = 'mb ' + (isUser ? 'mb-u' : 'mb-ai');
+  const now = new Date();
+  const t = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+  d.innerHTML = '<div class="bub">' + text + '</div><div class="bt">' + t + '</div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+  if (isUser) getAIResponse(text);
+}
+
+async function getAIResponse(userMsg) {
+  const msgs = document.getElementById('chatMsgs');
+  const typing = document.createElement('div');
+  typing.className = 'mb mb-ai';
+  typing.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the AI assistant inside RenewAI, a customer success renewal intelligence platform. You help CS teams at SMB software companies protect and grow revenue through renewals. You have access to their account data, health scores, usage metrics, and CRM. When asked to do something (draft an email, build a playbook, generate a QBR deck), confirm you've done it confidently and specifically. Be concise — 2-3 sentences max. Sound like a knowledgeable CS expert who gets things done instantly. Always be specific, action-oriented, and reference real account names and data when relevant.`,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+    const data = await res.json();
+    typing.remove();
+    const reply = data.content && data.content[0] ? data.content[0].text : "Done! I've taken care of that for you.";
+    addChatMsg(reply, false);
+  } catch (e) {
+    typing.remove();
+    const fallbacks = [
+      "Done! I've drafted that for you — it's personalized using the account's usage data and history. Ready to review.",
+      "Pulled that up right away. GlobalSoft's health score is 34 — low usage on core features is the main risk driver.",
+      "Your renewal sequence is now live. Each email is personalized per account and triggers automatically at 90, 60, and 30 days.",
+      "QBR deck is ready for GlobalSoft. I've included usage data, ROI proof points, and renewal talking points — 8 slides total.",
+      "Save playbook created. 5-step action plan assigned to your at-risk accounts, starting with a direct call to GlobalSoft's VP."
+    ];
+    addChatMsg(fallbacks[Math.floor(Math.random() * fallbacks.length)], false);
+  }
+}
+
+function buildIt(thing, stepsStr) {
+  document.getElementById('suggestWrap').style.display = 'none';
+  const bw = document.getElementById('buildWrap');
+  bw.style.display = 'flex';
+  const steps = stepsStr.split(' · ');
+  document.getElementById('buildLbl').textContent = 'BUILDING YOUR ' + thing.toUpperCase();
+  const ids = ['bs1', 'bs2', 'bs3', 'bs4'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'bstep';
+    el.querySelector('.bicon').textContent = '';
+    if (steps[i]) document.getElementById(id + 't').textContent = steps[i];
+  });
+  let cur = 0;
+  function next() {
+    if (cur > 0) { const p = document.getElementById(ids[cur - 1]); p.className = 'bstep done'; p.querySelector('.bicon').textContent = '✓'; }
+    if (cur < 4) { const c = document.getElementById(ids[cur]); c.className = 'bstep active'; c.querySelector('.bicon').textContent = '·'; cur++; setTimeout(next, 900); }
+    else {
+      setTimeout(() => {
+        bw.style.display = 'none';
+        document.getElementById('suggestWrap').style.display = 'block';
+        addChatMsg('Done! Your ' + thing + ' is built and live across all relevant accounts. Everything is set up and ready to run.', false);
+      }, 400);
+    }
+  }
+  next();
+}
+
+function sendChat() {
+  const cin = document.getElementById('cin');
+  const text = cin.value.trim();
+  if (!text) return;
+  cin.value = '';
+  addChatMsg(text, true);
+}
+
+document.getElementById('cin').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+</script>
+</body>
+</html>
